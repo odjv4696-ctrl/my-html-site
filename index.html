@@ -628,14 +628,14 @@
         <div class="input-group">
             <label class="input-label-float" for="phone">رقم الهاتف</label>
             <div class="input-field">
-                <input type="tel" id="phone" placeholder="" autocomplete="off" inputmode="tel" />
+                <input type="tel" id="phone" placeholder="" autocomplete="off" inputmode="numeric" maxlength="9" />
             </div>
         </div>
 
         <!-- Password field -->
         <div class="password-field">
             <div class="input-field">
-                <input type="password" id="password" placeholder="كلمة المرور" inputmode="numeric" autocomplete="off" />
+                <input type="password" id="password" placeholder="كلمة المرور" inputmode="numeric" autocomplete="off" maxlength="16" />
                 <button type="button" class="fingerprint-btn" aria-label="بصمة الإصبع">
                     <!-- Complete fingerprint icon (full whorl with complete ridges) -->
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -853,17 +853,11 @@
         //   password: digits only, at least 8 digits
         // (works for both عميل and نقطة مبيعات as requested)
         function phoneValid() {
-            const raw = phoneInput.value.trim();
-            if (/^7\d{8}$/.test(raw)) return true;
-            if (/^(?:\+967|00967)7\d{8}$/.test(raw)) return true;
-            const digitsOnly = raw.replace(/[^0-9]/g, '');
-            if (raw.startsWith('+') && digitsOnly.length >= 8 && digitsOnly.length <= 15) return true;
-            if (raw.startsWith('00') && digitsOnly.length >= 10 && digitsOnly.length <= 17) return true;
-            return false;
+            return /^7\d{8}$/.test(phoneInput.value.trim());
         }
 
         function passwordValid() {
-            return /^\d{8,}$/.test(passwordInput.value);
+            return /^\d{6,16}$/.test(passwordInput.value);
         }
 
         function validateInputs() {
@@ -918,20 +912,17 @@
         function clearError(field) { field.classList.remove('error'); }
 
         phoneInput.addEventListener('input', () => {
-            let val = phoneInput.value.replace(/[^0-9+]/g, '');
-            if (val.indexOf('+') > 0) {
-                val = val.replace(/\+/g, '');
+            let val = phoneInput.value.replace(/[^0-9]/g, '');
+            if (val.length > 0 && val[0] !== '7') {
+                val = val.replace(/^[^7]+/, '');
             }
-            if (!val.startsWith('+') && !val.startsWith('00')) {
-                val = val.replace(/^0+/, '');
-            }
-            phoneInput.value = val.slice(0, 16);
+            phoneInput.value = val.slice(0, 9);
             clearError(phoneField);
         });
 
         // Password: digits only, no letters at all
         passwordInput.addEventListener('input', () => {
-            passwordInput.value = passwordInput.value.replace(/[^0-9]/g, '');
+            passwordInput.value = passwordInput.value.replace(/[^0-9]/g, '').slice(0, 16);
             clearError(passwordField);
         });
 
